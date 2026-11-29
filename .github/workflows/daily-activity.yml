@@ -1,0 +1,30 @@
+name: Daily Activity
+
+on:
+  schedule:
+    # Tous les jours a 12:30 UTC
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Append daily entry
+        run: |
+          # IMPORTANT : utilise un nom et surtout l'email VERIFIE sur ton compte GitHub
+          # (ou ton email @users.noreply.github.com), sinon GitHub ne comptera pas
+          # le commit sur ton graphique de contributions.
+          git config user.name "${{ vars.GIT_AUTHOR_NAME || github.actor }}"
+          git config user.email "${{ vars.GIT_AUTHOR_EMAIL || format('{0}+{1}@users.noreply.github.com', github.repository_owner_id, github.actor) }}"
+
+          echo "$(date -u +"%Y-%m-%dT%H:%M:%SZ") - daily check-in" >> activity.log
+          git add activity.log
+          git commit -m "chore: daily activity $(date -u +"%Y-%m-%d")"
+          git push
